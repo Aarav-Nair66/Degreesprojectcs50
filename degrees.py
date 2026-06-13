@@ -91,49 +91,47 @@ def shortest_path(source, target):
 
     If no possible path, returns None.
     """
-    # Edge case: if source and target are the same person
+    
     if source == target:
         return []
 
-    # Initialize the frontier with the starting node (source actor)
-    # The starting node has no parent and no action leading to it
+   
     start_node = Node(state=source, parent=None, action=None)
     frontier = QueueFrontier()
     frontier.add(start_node)
 
-    # Initialize an empty set to keep track of already explored actors
+   
     explored = set()
 
-    # Loop until a path is found or the frontier is empty
+    
     while not frontier.empty():
-        # Remove the oldest node from the frontier (FIFO behavior for BFS)
+      
         current_node = frontier.remove()
 
-        # Mark the current person as explored
+       # say that we have already explored the curent person
         explored.add(current_node.state)
 
-        # Check all neighbors (movies and co-stars) for the current person
+        #see all the neighbours
         for movie_id, person_id in neighbors_for_person(current_node.state):
             
-            # Only process if this person hasn't been explored or isn't already in the frontier
+           #only explore if that guy isnt already explored
             if not frontier.contains_state(person_id) and person_id not in explored:
                 child_node = Node(state=person_id, parent=current_node, action=movie_id)
 
-                # Goal test: Check if this child node is our target actor
+                #see if this was our goal
                 if child_node.state == target:
                     path = []
                     
-                    # Backtrack through parent pointers to reconstruct the path
+                    #backtracking
                     while child_node.parent is not None:
                         path.append((child_node.action, child_node.state))
                         child_node = child_node.parent
                     
-                    # Reverse the path to get it in order from source to target
                     path.reverse()
                     return path
 
-                # Add the child node to the frontier to explore its neighbors later
+   
                 frontier.add(child_node)
 
-    # If the frontier is empty and no connection was found, return None
+    
     return None
